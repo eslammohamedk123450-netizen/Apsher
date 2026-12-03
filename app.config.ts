@@ -66,7 +66,7 @@ const config: ExpoConfig = {
   extra: publicRuntime,
   orientation: "portrait",
   icon: "./assets/images/app-icon.png",
-  scheme: env.scheme,
+  scheme: [env.scheme, env.androidPackage],
   userInterfaceStyle: "automatic",
   ios: {
     supportsTablet: true,

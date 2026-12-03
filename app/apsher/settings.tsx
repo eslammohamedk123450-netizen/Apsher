@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 
+import { DriveBackupCard } from "@/components/drive-backup-card";
 import { ScreenContainer } from "@/components/screen-container";
 import { downloadResultMessage, type DownloadResult } from "@/lib/download";
 import { getAutoBackupPath, useApp } from "@/lib/local-store";
@@ -24,6 +25,7 @@ import { mergeMazraatyIntoStorage } from "@/lib/mazraaty-store";
 import {
   exportSuperNotesBackup,
   importSuperNotesBackup,
+  type SuperImportResult,
 } from "@/lib/super-backup";
 
 const C = {
@@ -229,6 +231,20 @@ export default function SettingsScreen() {
       },
     );
 
+  const applyDriveRestore = async (result: SuperImportResult) => {
+    if (result.apsher) await mergeData(result.apsher);
+    if (result.mazraaty)
+      await mergeMazraatyIntoStorage(
+        result.mazraaty as Parameters<typeof mergeMazraatyIntoStorage>[0],
+      );
+    const systems = [result.apsher ? "أبشر" : null, result.mazraaty ? "مزرعتي" : null]
+      .filter(Boolean)
+      .join(" + ");
+    return `تم استرداد ودمج من Drive: ${systems}.${
+      result.mazraaty ? " أعد فتح التطبيق أو انتقل إلى مزرعتي لرؤية بياناتها." : ""
+    }`;
+  };
+
   return (
     <ScreenContainer>
       <ScrollView contentContainerStyle={styles.container}>
@@ -321,6 +337,7 @@ export default function SettingsScreen() {
         </View>
 
         <Text style={styles.sectionTitle}>النسخ الاحتياطي</Text>
+        <DriveBackupCard applyRestore={applyDriveRestore} />
         <View style={styles.card}>
           <SettingRow
             icon="layers-outline"

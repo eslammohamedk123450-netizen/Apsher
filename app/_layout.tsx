@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 import { I18nManager, Platform, StyleSheet, View } from "react-native";
 import "@/lib/_core/nativewind-pressable";
+import { DriveAutoBackup } from "@/components/drive-auto-backup";
 import { ThemeProvider } from "@/lib/theme-provider";
 import {
   SafeAreaFrameContext,
@@ -97,6 +98,7 @@ export default function RootLayout() {
         <Stack.Screen name="oauth/callback" />
       </Stack>
       <StatusBar style="auto" />
+      <DriveAutoBackup />
     </>
   );
 

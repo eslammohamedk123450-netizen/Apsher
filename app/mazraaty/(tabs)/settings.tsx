@@ -15,6 +15,7 @@ import {
   View,
 } from "react-native";
 
+import { DriveBackupCard } from "@/components/drive-backup-card";
 import { AppHeader } from "@/components/mazraaty/app-header";
 import { confirmAction } from "@/components/mazraaty/confirm";
 import { MZ } from "@/components/mazraaty/theme";
@@ -31,6 +32,7 @@ import {
   importMazraatyBackup,
   importSuperNotesBackup,
   saveApsherPayload,
+  type SuperImportResult,
 } from "@/lib/super-backup";
 
 export default function MazraatySettingsScreen() {
@@ -51,6 +53,16 @@ export default function MazraatySettingsScreen() {
   const reloadApp = () => {
     if (Platform.OS === "web" && typeof window !== "undefined")
       window.location.reload();
+  };
+
+  const applyDriveRestore = async (result: SuperImportResult) => {
+    if (result.mazraaty) mergeAll(result.mazraaty);
+    if (result.apsher) await saveApsherPayload(result.apsher);
+    const systems = [result.apsher ? "أبشر" : null, result.mazraaty ? "مزرعتي" : null]
+      .filter(Boolean)
+      .join(" + ");
+    if (result.apsher) setTimeout(reloadApp, 800);
+    return `تم استرداد ودمج من Drive: ${systems}. أعد فتح التطبيق إن لم تظهر البيانات.`;
   };
 
   const run = async (
@@ -235,6 +247,7 @@ export default function MazraatySettingsScreen() {
           </View>
 
           <Text style={styles.sectionTitle}>النسخ الاحتياطي</Text>
+          <DriveBackupCard applyRestore={applyDriveRestore} />
           <View style={styles.card}>
             <SettingRow
               icon="layers-outline"

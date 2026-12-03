@@ -331,7 +331,11 @@ export async function importMazraatyBackup(): Promise<Partial<MazraatyData> | nu
 /* النسخة الكاملة (كل المنظومات)                                       */
 /* ------------------------------------------------------------------ */
 
-export async function exportSuperNotesBackup(): Promise<DownloadResult> {
+/** يبني ZIP النسخة الكاملة (base64) مع بصمة للبيانات. تُستخدم للتصدير ولنسخ Google Drive. */
+export async function buildSuperNotesBackup(): Promise<{
+  base64: string;
+  checksum: string;
+}> {
   const [apsherRaw, mazraatyRaw] = await Promise.all([
     AsyncStorage.getItem(APSHER_DATA_KEY),
     AsyncStorage.getItem(MAZRAATY_DATA_KEY),
@@ -386,6 +390,20 @@ export async function exportSuperNotesBackup(): Promise<DownloadResult> {
     compression: "DEFLATE",
     compressionOptions: { level: 6 },
   });
+  let hash = 0x811c9dc5;
+  const source = `${apsherRaw ?? ""}\u0000${mazraatyRaw ?? ""}`;
+  for (let index = 0; index < source.length; index += 1) {
+    hash ^= source.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return {
+    base64,
+    checksum: `${source.length}-${(hash >>> 0).toString(36)}`,
+  };
+}
+
+export async function exportSuperNotesBackup(): Promise<DownloadResult> {
+  const { base64 } = await buildSuperNotesBackup();
   return saveBase64ToDownloads(
     `super-notes-backup-${stamp()}.zip`,
     base64,
@@ -403,7 +421,14 @@ export type SuperImportResult = {
 export async function importSuperNotesBackup(): Promise<SuperImportResult | null> {
   const picked = await pickZipBase64();
   if (!picked) return null;
+  return parseSuperNotesBackup(picked);
+}
 
+/** يفكّ نسخة كاملة جاهزة (base64) ويعيد البيانات للدمج. تُستخدم للملف المختار ولنسخة Drive. */
+export async function parseSuperNotesBackup(picked: {
+  base64: string;
+  uri: string;
+}): Promise<SuperImportResult> {
   let zip: JSZip | null = null;
   try {
     zip = await JSZip.loadAsync(picked.base64, { base64: true });
