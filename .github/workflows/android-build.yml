@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - slim-apk
   workflow_dispatch:
 
 jobs:
