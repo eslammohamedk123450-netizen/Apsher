@@ -84,7 +84,6 @@ const config: ExpoConfig = {
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
     softwareKeyboardLayoutMode: "resize",
-    permissions: ["POST_NOTIFICATIONS"],
     intentFilters: [
       {
         action: "VIEW",
@@ -138,7 +137,17 @@ const config: ExpoConfig = {
       "expo-build-properties",
       {
         android: {
-          buildArchs: ["armeabi-v7a", "arm64-v8a"],
+          buildArchs: ["arm64-v8a"],
+          enableProguardInReleaseBuilds: true,
+          enableShrinkResourcesInReleaseBuilds: true,
+          extraProguardRules: [
+            "-keep class com.google.mlkit.** { *; }",
+            "-keep class com.google.android.gms.internal.mlkit_vision_barcode.** { *; }",
+            "-keep class com.google.android.gms.vision.** { *; }",
+            "-keep class expo.modules.camera.** { *; }",
+            "-keep class com.rnmlkit.** { *; }",
+            "-dontwarn com.google.mlkit.**",
+          ].join("\n"),
           minSdkVersion: 24,
         },
       },

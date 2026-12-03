@@ -175,7 +175,16 @@ export default function MazraatyBarcodesScreen() {
       );
       return;
     }
-    if (!permission?.granted) await requestPermission();
+    if (!permission?.granted) {
+      const result = await requestPermission();
+      if (!result.granted) {
+        Alert.alert(
+          "الكاميرا غير مفعّلة",
+          "اسمح للتطبيق باستخدام الكاميرا من إعدادات الهاتف ثم أعد المحاولة.",
+        );
+        return;
+      }
+    }
     scanHandled.current = false;
     lastUnknownRef.current = { value: "", at: 0 };
     setScanFeedback("");
@@ -499,6 +508,9 @@ export default function MazraatyBarcodesScreen() {
               ],
             }}
             onBarcodeScanned={onScan}
+            onMountError={() =>
+              setScanFeedback("تعذر تشغيل الكاميرا. أغلق الشاشة وحاول مرة أخرى.")
+            }
           />
           <View style={styles.scannerOverlay}>
             <Text style={styles.scannerTitle}>وجّه الكاميرا إلى الباركود</Text>
